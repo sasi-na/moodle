@@ -22,6 +22,9 @@
 .ntt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; }
 .ntt-top b { font-weight: 600; }
 .ntt-top small { font-size: 11px; text-transform: none; letter-spacing: 0; }
+/* 3-2-1 countdown badge (top-right of each banner). */
+.ntt-top .ntt-cd { flex: none; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: inline-grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: #fff; background: rgba(17, 24, 39, .55); font-variant-numeric: tabular-nums; }
 .ntt-body strong { font-size: 14px; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
 .ntt-msg { font-size: 13px; color: #374151; margin-top: 1px; overflow-wrap: anywhere; }
 body.sd-dark .ntt, .dark-mode .ntt { background: rgba(30, 33, 45, .8); border-color: rgba(255, 255, 255, .1); color: #f3f4f6; }
