@@ -3,3 +3,9 @@ Options -Indexes
 <Files "adminer.php">
     Require local
 </Files>
+
+# Data folders kept inside this folder must never be served to the web.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(moodledata|mariadb-data|mariadb-tmp)(/|$) - [F,L]
+</IfModule>

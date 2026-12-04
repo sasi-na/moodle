@@ -76,6 +76,13 @@ function theme_baz_page_init(moodle_page $page) {
     $page->requires->css(new moodle_url('/theme/baz/newtheme/toast.css', ['v' => (int) @filemtime($ntdir . 'toast.css')]));
     $page->requires->js(new moodle_url('/theme/baz/newtheme/toast.js', ['v' => (int) @filemtime($ntdir . 'toast.js')]), false);
 
+    // Top-bar search "go to": typing lists matching pages / settings / courses and Enter opens the
+    // best match directly (e.g. "themes" -> Appearance > Themes). Signed-in users, every page.
+    if (isloggedin() && !isguestuser()) {
+        $page->requires->js(new moodle_url('/theme/baz/newtheme/navsearch.js',
+            ['v' => (int) @filemtime($ntdir . 'navsearch.js')]), false);
+    }
+
     // Navigation layout "Top bar" (or the Ednxt Top Bar theme): the two-level top bar
     // shell, dashboards, Ask JO drawer ... all from this same code.
     $ntontop = class_exists('\\theme_baz\\local\\newtheme') && \theme_baz\local\newtheme::is_on();

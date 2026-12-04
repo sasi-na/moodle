@@ -1,7 +1,7 @@
 /**
  * iPhone-style pop-up notifications for the whole site (all Navigation options).
  * - Moodle's own messages (saved / warning / error / info toasts and page notices) show as a banner at the top centre
- *   and disappear after 5 seconds.
+ *   with a 3-2-1 countdown on its right, and always disappear after 3 seconds (hovering does not pause it).
  * - A new bell notification or unread message shows the same way (polled every 30 s, read-only).
  * Display only: nothing is saved or changed in Moodle. Long messages and messages with buttons/links to act on
  * stay where they are.
@@ -13,7 +13,7 @@
     }
     window.__ntToast = true;
 
-    var SHOW_MS = 5000;
+    var SHOW_S = 3; // Seconds a banner stays on screen; shown as a 3, 2, 1 countdown.
     var MAX = 3;
     var cfg = window.M && window.M.cfg ? window.M.cfg : {};
     var stack = null;
@@ -52,7 +52,7 @@
             return;
         }
         el.__gone = true;
-        window.clearTimeout(el.__t);
+        window.clearInterval(el.__t);
         el.classList.remove('in');
         el.classList.add('out');
         window.setTimeout(function() {
@@ -62,11 +62,26 @@
         }, 380);
     };
 
+    var paint = function(el) {
+        if (el.__cd) {
+            el.__cd.textContent = String(el.__left);
+            el.__cd.setAttribute('aria-label', 'Closes in ' + el.__left + ' seconds');
+        }
+    };
+
+    // (Re)start the countdown from SHOW_S: 3, 2, 1, then close.
     var arm = function(el) {
-        window.clearTimeout(el.__t);
-        el.__t = window.setTimeout(function() {
-            dismiss(el);
-        }, SHOW_MS);
+        window.clearInterval(el.__t);
+        el.__left = SHOW_S;
+        paint(el);
+        el.__t = window.setInterval(function() {
+            el.__left--;
+            if (el.__left <= 0) {
+                dismiss(el);
+                return;
+            }
+            paint(el);
+        }, 1000);
     };
 
     /**
@@ -86,8 +101,7 @@
         var dup = host.querySelectorAll('.ntt');
         for (var i = 0; i < dup.length; i++) {
             if (dup[i].__key === kind + '|' + title + '|' + text && !dup[i].__gone) {
-                arm(dup[i]);
-                return;
+                return; // Already showing; let its own 3-second countdown finish.
             }
         }
         while (host.children.length >= MAX) {
@@ -108,6 +122,10 @@
         var app = document.createElement('b');
         app.textContent = brand();
         top.appendChild(app);
+        var cd = document.createElement('small');
+        cd.className = 'ntt-cd';
+        top.appendChild(cd);
+        el.__cd = cd;
         var t = document.createElement('strong');
         t.textContent = title || LABEL[kind] || '';
         var p = document.createElement('span');
@@ -126,12 +144,6 @@
             } else {
                 dismiss(el);
             }
-        });
-        el.addEventListener('mouseenter', function() {
-            window.clearTimeout(el.__t);
-        });
-        el.addEventListener('mouseleave', function() {
-            arm(el);
         });
         host.appendChild(el);
         void el.offsetWidth; // Start the slide-down from the hidden position.

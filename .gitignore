@@ -124,3 +124,9 @@ desktop.ini
 /local/adminer/
 *.sql
 *.sql.gz
+
+# --- Added: site data kept inside this folder (never pushed) ---
+/moodledata/
+/mariadb-data/
+/mariadb-tmp/
+/.htaccess.bak*
