@@ -124,3 +124,13 @@ desktop.ini
 /local/adminer/
 *.sql
 *.sql.gz
+
+# --- Added: site data kept inside this folder (never pushed) ---
+/moodledata/
+/mariadb-data/
+/mariadb-tmp/
+/.htaccess.bak*
+
+# Adaptive Learning ("Learn as you wish"): the plugin folder is its own git repo
+# (github sasi-na/AdaptiveLearning) and holds device data (settings, database, voices)
+/local/adaptivelearning/

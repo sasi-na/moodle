@@ -26,13 +26,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-// A visible page (core passes a hidden one), so the gear shows on the Themes page.
-$settings = new admin_settingpage('themesettingednxt', get_string('configtitle', 'theme_ednxt'));
-
-if ($ADMIN->fulltree) {
-    // One theme, one place: all top bar options are on the BAZ settings page, "Top Bar" tab.
-    $url = (new moodle_url('/admin/settings.php', ['section' => 'themesettingbaz']))->out(false) . '#theme_baz_settingstopbar';
-    $settings->add(new admin_setting_heading('theme_ednxt/moved',
-        get_string('navlayout', 'theme_baz'),
-        get_string('ednxt_moved', 'theme_baz', $url)));
-}
+// The "Ednxt Top Bar" entry under Site administration > Appearance > Themes was removed from the menu:
+// core passes a hidden settings page, and leaving it hidden keeps it out of the admin tree.
+// All top bar options are on the BAZ settings page, "Top Bar" tab.

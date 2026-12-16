@@ -180,6 +180,13 @@ class theme_settings {
             $templatecontext += theme_baz_interestzone_ctx();
         }
 
+        // "Adaptive Learning" top-bar item, provided by the local_adaptivelearning
+        // plugin. class_exists guard: if the plugin is missing or not installed the
+        // item is simply not shown and the theme renders exactly as before.
+        if (class_exists('\local_adaptivelearning\nav')) {
+            $templatecontext += \local_adaptivelearning\nav::ctx();
+        }
+
         // Support contact for the sidebar footer.
         //
         // The email and phone were reachable only through the floating "Need

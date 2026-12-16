@@ -30,7 +30,6 @@ use block_endsemesterexam\local\audience;
  */
 class block_endsemesterexam extends block_base {
 
-    #[\Override]
     public function init(): void {
         $this->title = get_string('pluginname', 'block_endsemesterexam');
     }

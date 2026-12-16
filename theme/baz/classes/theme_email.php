@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // This file is part of Moodle - http://moodle.org/
 //
 // Moodle is free software: you can redistribute it and/or modify
@@ -37,7 +37,7 @@ class theme_email {
     }
 
     // CSS.
-    private function get_css('baz') {
+    private function get_css($theme) {
         global $CFG;
 
         $output = '';
@@ -47,7 +47,7 @@ class theme_email {
     }
 
     // Logo.
-    private function get_logo('baz') {
+    private function get_logo($theme) {
         global $CFG;
 
         $output = [];
@@ -61,7 +61,7 @@ class theme_email {
         return $output;
     }
 
-    private function get_logo_file('baz') {
+    private function get_logo_file($theme) {
         global $CFG;
 
         $output = '';
@@ -76,7 +76,7 @@ class theme_email {
     }
 
     // Typography.
-    private function get_typography('baz') {
+    private function get_typography($theme) {
         $output = [];
 
         if (get_config('theme_baz', 'email_typo_enable')) {
@@ -95,7 +95,7 @@ class theme_email {
     }
 
     // Footer.
-    private function get_footer('baz') {
+    private function get_footer($theme) {
         $output = [];
 
         $output['text'] = get_config('theme_baz', 'email_footer_text');

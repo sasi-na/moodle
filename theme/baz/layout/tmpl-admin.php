@@ -144,6 +144,37 @@ if (\theme_baz\output\admin_wrap::maybe_render($extraclasses, !empty($darkmodeon
     return;
 }
 
+// Non-admin users (students, teachers) who reach an 'admin'-layout page -- e.g.
+// Reports (/reportbuilder/index.php), which uses admin_externalpage_setup() --
+// get the same navy/gold shell as the rest of their experience, instead of the
+// classic layout. Mirrors the generic wrap at the end of tmpl-columns2.php; falls
+// through to the classic layout on any error. Site admins keep the admin layout.
+if (isloggedin() && !isguestuser() && !is_siteadmin()
+        && \theme_baz\local\experience::is_on('generic', $USER->id)) {
+    try {
+        $themesettings = new \theme_baz\util\theme_settings();
+        $genericwrap = new \theme_baz\output\student_wrap('generic');
+        $gnextraclasses = ['uses-drawers'];
+        if (theme_baz_get_setting('darkmodefirst') == '1') {
+            $gnextraclasses[] = 'theme-dark';
+        }
+        $templatecontext = array_merge([
+            'sitename' => format_string($SITE->shortname, true,
+                ['context' => context_course::instance(SITEID), 'escape' => false]),
+            'output' => $OUTPUT,
+            'bodyattributes' => $OUTPUT->body_attributes($gnextraclasses),
+            'siteurl' => $CFG->wwwroot,
+            'navdraweropen' => false,
+            'darkmodeon' => !empty($darkmodeon),
+            'darkmodetheme' => !empty($darkmodetheme),
+        ], $themesettings->global_settings(), $genericwrap->export_for_template($OUTPUT));
+        echo $OUTPUT->render_from_template('theme_baz/student-wrap', $templatecontext);
+        return;
+    } catch (\Throwable $e) {
+        debugging('theme_baz generic wrap (admin layout): ' . $e->getMessage(), DEBUG_DEVELOPER);
+    }
+}
+
 $siteurl = $CFG->wwwroot;
 
 $blockshtml = $OUTPUT->blocks('side-pre');

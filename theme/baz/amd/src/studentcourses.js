@@ -149,7 +149,12 @@ define([], function() {
         if (f === 'starred') {
             return card.getAttribute('data-starred') === '1';
         }
-        if (f === 'inprogress' || f === 'future' || f === 'past') {
+        if (f === 'inprogress') {
+            // In progress = current-term courses the learner hasn't finished yet.
+            return card.getAttribute('data-class') === 'inprogress' &&
+                card.getAttribute('data-status') !== 'done';
+        }
+        if (f === 'future' || f === 'past') {
             return card.getAttribute('data-class') === f;
         }
         return true;

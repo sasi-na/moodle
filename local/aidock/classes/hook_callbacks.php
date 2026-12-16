@@ -73,7 +73,25 @@ class hook_callbacks {
         $h .= '</nav>';
         // Keep the dock clear of the theme's floating "Need help?" button (BAZ layouts).
         $h .= '<style>body:has(.cv-help-fab) nav.aidock{bottom:96px !important}'
-            . '@media (max-width:576px){body:has(.cv-help-fab) nav.aidock{bottom:80px !important}}</style>';
+            . '@media (max-width:576px){body:has(.cv-help-fab) nav.aidock{bottom:80px !important}}'
+            // Assistive touch: one round button; the assistants open above it when it is clicked.
+            . 'nav.aidock.aidock-assist{align-items:center;gap:12px}'
+            . 'nav.aidock.aidock-assist .aidock-items{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:420px;'
+            . 'transition:max-height .25s ease,opacity .2s ease,transform .2s ease}'
+            . 'nav.aidock.aidock-assist.aidock-collapsed .aidock-items{max-height:0;opacity:0;transform:translateY(12px);pointer-events:none;overflow:hidden}'
+            . '.aidock-toggle{position:relative;width:56px;height:56px;border-radius:50%;border:0;padding:0;flex:none;cursor:pointer;'
+            . 'background:linear-gradient(135deg,#0F2A44,#2B5CC4);color:#fff;display:grid;place-items:center;'
+            . 'box-shadow:0 8px 22px rgba(15,31,61,.35),inset 0 0 0 3px rgba(255,255,255,.15);transition:transform .2s ease}'
+            . '.aidock-toggle:hover,.aidock-toggle:focus-visible{transform:scale(1.05);outline:none}'
+            . '.aidock-dots{display:grid;grid-template-columns:repeat(2,9px);gap:5px;transition:opacity .15s,transform .2s}'
+            . '.aidock-dots i{display:block;width:9px;height:9px;border-radius:3px}'
+            . '.aidock-dots i:nth-child(1){background:#a78bfa}.aidock-dots i:nth-child(2){background:#38bdf8}'
+            . '.aidock-dots i:nth-child(3){background:#4ade80}.aidock-dots i:nth-child(4){background:#f4b23e}'
+            . '.aidock-x{position:absolute;width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:0;'
+            . 'transform:rotate(-90deg);transition:opacity .15s,transform .2s}'
+            . 'nav.aidock-assist:not(.aidock-collapsed) .aidock-dots{opacity:0;transform:rotate(90deg) scale(.6)}'
+            . 'nav.aidock-assist:not(.aidock-collapsed) .aidock-x{opacity:1;transform:none}'
+            . '@media (max-width:576px){.aidock-toggle{width:48px;height:48px}nav.aidock.aidock-assist .aidock-items{gap:8px}}</style>';
         $h .= <<<JS
 <script>
 (function(){
@@ -103,7 +121,40 @@ class hook_callbacks {
       dock.style.removeProperty('bottom');
     }
   }
-  function place(){ rescue(); clearFab(); }
+  // Assistive touch on every theme: the buttons fold into one round button and open above it on click.
+  // (The BAZ top-bar design, body.ednxt-dock-right, does this itself, so it is left to the theme there.)
+  function assist(){
+    var dock = document.querySelector('nav.aidock');
+    if (!dock || dock.dataset.aidockAssist || dock.dataset.ntAssist || document.body.classList.contains('ednxt-dock-right')) { return; }
+    var btns = dock.querySelectorAll('.aidock-btn');
+    if (!btns.length) { return; }
+    dock.dataset.aidockAssist = '1';
+    dock.classList.add('aidock-assist', 'aidock-collapsed');
+    var items = document.createElement('div');
+    items.className = 'aidock-items';
+    items.id = 'aidock-items';
+    Array.prototype.forEach.call(btns, function(b){ items.appendChild(b); });
+    var t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'aidock-toggle';
+    t.title = 'AI assistants';
+    t.setAttribute('aria-label', 'AI assistants');
+    t.setAttribute('aria-controls', 'aidock-items');
+    t.setAttribute('aria-expanded', 'false');
+    t.innerHTML = '<span class="aidock-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<svg class="aidock-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    dock.innerHTML = '';
+    dock.appendChild(items);
+    dock.appendChild(t);
+    function set(open){
+      dock.classList.toggle('aidock-collapsed', !open);
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    t.addEventListener('click', function(e){ e.stopPropagation(); set(dock.classList.contains('aidock-collapsed')); });
+    document.addEventListener('click', function(e){ if (!dock.contains(e.target)) { set(false); } });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { set(false); } });
+  }
+  function place(){ rescue(); assist(); clearFab(); }
   window.addEventListener('load', function(){ place(); setTimeout(place, 800); setTimeout(place, 2500); });
   window.addEventListener('resize', clearFab);
   place();

@@ -37,6 +37,7 @@
                     <div class="sid-navlbl">{{#str}}sd_nav_resources, theme_baz{{/str}}</div>
                     <a href="#" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M13 10h5M13.5 14h3M5 16c.4-1.4 1.5-2 3-2s2.6.6 3 2"/></svg> {{#str}}pluginname, local_studentid{{/str}}</a>
                     <a href="{{filesurl}}"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h6l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> {{#str}}sd_nav_files, theme_baz{{/str}}</a>
+                    {{#hasadaptivelearning}}<a href="{{adaptivelearningurl}}"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/></svg> {{adaptivelearninglabel}}</a>{{/hasadaptivelearning}}
                 </nav>
             {{> theme_baz/sidebar-support }}
             </aside>
